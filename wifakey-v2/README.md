@@ -1,0 +1,260 @@
+# WiFaKey: Biometric Encryption System
+
+A complete Python implementation of a biometric encryption system that generates cryptographic keys from face images using classical image processing techniques. Inspired by the 2024 research paper "WiFaKey: Generating Cryptographic Keys from Face in the Wild".
+
+## Overview
+
+This project implements a simplified, classical image-processing-based biometric encryption system that:
+
+- Detects faces using Haar Cascade classifiers
+- Extracts features using PCA (Eigenfaces)
+- Generates cryptographic keys from biometric features
+- Encrypts/decrypts data using AES encryption
+- Evaluates system performance with FAR, FRR, and accuracy metrics
+
+**Key Feature**: Uses only classical image processing techniques (no deep learning).
+
+## Project Structure
+
+```
+Biometric Encryption 2.0/
+├── preprocessing/          # Image preprocessing module
+│   ├── __init__.py
+│   └── preprocessor.py
+├── segmentation/           # Face detection module
+│   ├── __init__.py
+│   └── face_detector.py
+├── feature_extraction/     # PCA feature extraction
+│   ├── __init__.py
+│   └── pca_extractor.py
+├── key_generation/         # Biometric key generation
+│   ├── __init__.py
+│   └── key_generator.py
+├── encryption/             # AES encryption/decryption
+│   ├── __init__.py
+│   └── crypto.py
+├── evaluation/             # Performance metrics
+│   ├── __init__.py
+│   └── metrics.py
+├── utils/                  # Utility functions
+│   ├── __init__.py
+│   ├── visualization.py
+│   └── data_loader.py
+├── ui/                     # Streamlit interface
+│   └── app.py
+├── data/                   # Dataset directory
+├── main.py                 # Main pipeline
+├── requirements.txt        # Dependencies
+└── README.md
+```
+
+## Installation
+
+1. **Clone or download the project**
+
+2. **Install dependencies**:
+```bash
+pip install -r requirements.txt
+```
+
+3. **Prepare your dataset**:
+   - Place face images in the `data/` directory
+   - For ORL dataset: organize as `data/orl_faces/s1/`, `s2/`, etc.
+   - For custom dataset: place images in `data/images/` or `data/`
+
+## Usage
+
+### Quick Start - Full Pipeline
+
+Run the complete end-to-end pipeline:
+
+```bash
+python run_full_pipeline.py
+```
+
+This executes:
+1. Dataset preparation
+2. Model training (PCA)
+3. Key generation
+4. Testing and verification
+5. Encryption demonstration
+
+### Command Line Interface
+
+Run the original pipeline:
+
+```bash
+python main.py
+```
+
+### Advanced Pipeline
+
+For more control:
+
+```bash
+python pipeline_end_to_end.py --train --test --dataset orl --model pca
+```
+
+This will:
+1. Load images from the dataset
+2. Detect and preprocess faces
+3. Train PCA model
+4. Extract features
+5. Generate biometric keys
+6. Evaluate performance
+7. Display visualizations
+
+### Streamlit Web Interface
+
+Launch the interactive web interface:
+
+```bash
+streamlit run ui/app.py
+```
+
+The interface provides:
+- **Train Model**: Load dataset and train PCA model
+- **Face Recognition**: Upload and recognize faces
+- **Key Generation**: Generate cryptographic keys from faces
+- **Encryption/Decryption**: Encrypt/decrypt data using face-based keys
+- **Performance Evaluation**: View system metrics
+
+## Modules Overview
+
+### 1. Preprocessing (`preprocessing/`)
+- Grayscale conversion
+- Image resizing
+- Gaussian blur for noise reduction
+- Histogram equalization for contrast enhancement
+- Normalization (min-max, z-score, L2)
+
+### 2. Segmentation (`segmentation/`)
+- Face detection using Haar Cascade
+- Face region extraction
+- Face alignment and cropping
+
+### 3. Feature Extraction (`feature_extraction/`)
+- PCA-based dimensionality reduction
+- Eigenfaces generation
+- Feature vector extraction
+
+### 4. Key Generation (`key_generation/`)
+- Feature quantization (uniform/adaptive)
+- Binary conversion
+- Cryptographic key generation (128/256-bit)
+- Key entropy calculation
+
+### 5. Encryption (`encryption/`)
+- AES encryption/decryption (AES-128, AES-192, AES-256)
+- CBC mode with PKCS7 padding
+- File encryption support
+
+### 6. Evaluation (`evaluation/`)
+- Euclidean, Hamming, and Cosine distance metrics
+- FAR (False Acceptance Rate) calculation
+- FRR (False Rejection Rate) calculation
+- Accuracy and EER (Equal Error Rate)
+
+### 7. Utils (`utils/`)
+- Data loading utilities
+- Visualization functions
+- Dataset organization
+
+## Example Workflow
+
+```python
+from preprocessing import Preprocessor
+from segmentation import FaceDetector
+from feature_extraction import PCAExtractor
+from key_generation import BiometricKeyGenerator
+from encryption import AESEncryptor
+
+# Initialize components
+preprocessor = Preprocessor(target_size=(100, 100))
+face_detector = FaceDetector()
+pca_extractor = PCAExtractor(n_components=50)
+key_generator = BiometricKeyGenerator(key_length=256)
+
+# Load and process image
+image = cv2.imread("face.jpg")
+face = face_detector.detect_and_extract(image)
+processed = preprocessor.preprocess(face)
+
+# Extract features (requires trained model)
+features = pca_extractor.transform_single(processed)
+
+# Generate key
+key = key_generator.generate_key(features, method='uniform')
+
+# Encrypt data
+encryptor = AESEncryptor(key)
+ciphertext, iv = encryptor.encrypt("Secret message")
+```
+
+## Performance Metrics
+
+- **FAR (False Acceptance Rate)**: Rate of impostors incorrectly accepted
+- **FRR (False Rejection Rate)**: Rate of genuine users incorrectly rejected
+- **Accuracy**: Overall classification accuracy
+- **EER (Equal Error Rate)**: Point where FAR = FRR
+
+## Dataset Requirements
+
+- **ORL Face Dataset**: Standard format with subjects in separate folders (s1, s2, ...)
+- **Custom Dataset**: Any directory with face images (jpg, png, bmp, pgm)
+- Images should contain clear frontal faces
+- Recommended size: 100x100 pixels after preprocessing
+
+## Configuration
+
+Key parameters can be adjusted in `main.py`:
+- `TARGET_SIZE`: Face image size (default: 100x100)
+- `N_COMPONENTS`: Number of PCA components (default: 50)
+- `TRAIN_RATIO`: Training data ratio (default: 0.7)
+- `KEY_LENGTH`: Key length in bits (default: 256)
+
+## Technical Details
+
+### Key Generation Process
+
+1. **Feature Extraction**: PCA features are extracted from face images
+2. **Quantization**: Features are quantized to discrete values (uniform or adaptive)
+3. **Binary Conversion**: Quantized features are converted to binary representation
+4. **Hashing**: Binary data is hashed (SHA-256) to generate fixed-length keys
+5. **Key Length**: Keys are adjusted to desired length (128 or 256 bits)
+
+### Encryption
+
+- Uses AES (Advanced Encryption Standard) in CBC mode
+- PKCS7 padding for block alignment
+- Random IV (Initialization Vector) for each encryption
+- Supports AES-128, AES-192, and AES-256 based on key length
+
+## Notes
+
+- This implementation uses **classical image processing** (no deep learning)
+- Haar Cascade requires good lighting and frontal faces
+- PCA performance depends on number of components and dataset size
+- Biometric keys are deterministic for the same face (with same preprocessing)
+- Key generation is inspired by WiFaKey paper but simplified for classical methods
+
+## Troubleshooting
+
+1. **No faces detected**: Ensure images contain clear frontal faces with good lighting
+2. **Import errors**: Install all dependencies from `requirements.txt`
+3. **Dataset not found**: Check the `DATA_PATH` in `main.py` or use the Streamlit UI
+4. **Memory errors**: Reduce `N_COMPONENTS` or dataset size
+
+## References
+
+- Inspired by: "WiFaKey: Generating Cryptographic Keys from Face in the Wild" (2024)
+- Uses classical techniques: Haar Cascade, PCA, AES encryption
+
+## License
+
+This project is for educational purposes.
+
+## Author
+
+Created for Digital Image Processing course project.
+

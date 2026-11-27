@@ -1,0 +1,17 @@
+{
+  "model_path": "best_model.pth",
+  "classification_accuracy": 81.81818181818181,
+  "verification_metrics": {
+    "EER": 0.09354464108470636,
+    "optimal_threshold": 0.3910316566566566,
+    "GAR_at_optimal": 0.9070821529745042,
+    "FAR_at_optimal": 0.09417143514391696,
+    "FRR_at_optimal": 0.09291784702549576,
+    "GAR_at_FAR_0.01": 0.7005099150141643,
+    "threshold_at_FAR_0.01": 0.33234797297297297,
+    "GAR_at_FAR_0.001": 0.5044759206798867,
+    "threshold_at_FAR_0.001": 0.29724255505505504
+  },
+  "num_classes": 62,
+  "hash_bits": 256
+}
