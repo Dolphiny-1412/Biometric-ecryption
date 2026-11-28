@@ -277,3 +277,29 @@ Honest results on ORL/Olivetti (40 people x 10 photos; PCA fit on 20 people, the
 
 Mean bit error between photos of the same person is about 25%, so plain PCA sign bits are too unstable for a strong key. The mechanism works (no impostor ever recovered a key), but at useful key sizes most genuine attempts fail.
 Next step needed for real use: a stronger face embedding (CNN) in place of PCA. This is a research demo, not a security product.
+
+
+## Pretrained face embedding (added Nov 2026)
+
+The PCA result above was limited by the features, not the BCH layer. `embed_lfw.py` swaps PCA for a free pretrained
+embedding (InsightFace `w600k_mbf`, a MobileFaceNet trained with ArcFace loss) and `evaluate_fuzzy_arcface.py` reruns the
+same fuzzy-key test on LFW (62 people with 20+ photos, at most 60 each; 31 people for statistics, 31 enrolled from 5 photos;
+936 genuine attempts, 3720 impostor attempts). Results are in `results_fuzzy_arcface.json`.
+
+Mean bit error between photos of the same person: **31% with PCA (ORL), 16% with the pretrained embedding (LFW, 255 bits)**, 12% at 127 bits.
+
+| BCH (n,k) | key bits | PCA / ORL GAR | Pretrained / LFW GAR | FAR |
+|---|---|---|---|---|
+| 255,87 | 87 | n/a | 14% | 0% |
+| 255,47 | 47 | n/a | 59% | 0% |
+| 255,29 | 29 | n/a | 72% | 0% |
+| 255,21 | 21 | n/a | 84% | 0% |
+| 127,29 | 29 | about 18% | 83% | 0% |
+| 127,22 | 22 | 26% | n/a | n/a |
+| 127,15 | 15 | n/a | 92% | 0% |
+
+Caveats, stated plainly:
+- The two columns use different datasets (ORL vs LFW) and different enrollment sizes, so they show direction, not a controlled comparison.
+- Keys that work reliably are short (15 to 29 bits). A key with this little entropy is not secure against guessing. 87 bits works for only 14% of genuine attempts. This is a research demo, not a security product.
+- LFW photos are already roughly aligned (funneled) and the embedding model may have seen some LFW identities during training, so real-world numbers would be worse.
+- 0% false accepts is measured on 3720 attempts, which only bounds the rate, it is not zero.

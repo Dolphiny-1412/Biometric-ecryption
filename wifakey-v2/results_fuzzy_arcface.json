@@ -1,0 +1,98 @@
+[
+  {
+    "n": 255,
+    "k": 131,
+    "t": 18,
+    "key_bits": 131,
+    "GAR": 0.030982905982905984,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1641821685939333,
+    "mean_bit_err_impostor": 0.4857537423571579
+  },
+  {
+    "n": 255,
+    "k": 87,
+    "t": 26,
+    "key_bits": 87,
+    "GAR": 0.14102564102564102,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1641821685939333,
+    "mean_bit_err_impostor": 0.4857537423571579
+  },
+  {
+    "n": 255,
+    "k": 63,
+    "t": 30,
+    "key_bits": 63,
+    "GAR": 0.24786324786324787,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1641821685939333,
+    "mean_bit_err_impostor": 0.4857537423571579
+  },
+  {
+    "n": 255,
+    "k": 47,
+    "t": 42,
+    "key_bits": 47,
+    "GAR": 0.594017094017094,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1641821685939333,
+    "mean_bit_err_impostor": 0.4857537423571579
+  },
+  {
+    "n": 255,
+    "k": 29,
+    "t": 47,
+    "key_bits": 29,
+    "GAR": 0.7232905982905983,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1641821685939333,
+    "mean_bit_err_impostor": 0.4857537423571579
+  },
+  {
+    "n": 255,
+    "k": 21,
+    "t": 55,
+    "key_bits": 21,
+    "GAR": 0.8418803418803419,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1641821685939333,
+    "mean_bit_err_impostor": 0.4857537423571579
+  },
+  {
+    "n": 127,
+    "k": 29,
+    "t": 21,
+    "key_bits": 29,
+    "GAR": 0.8344017094017094,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1189178275792449,
+    "mean_bit_err_impostor": 0.48322538311743285
+  },
+  {
+    "n": 127,
+    "k": 15,
+    "t": 27,
+    "key_bits": 15,
+    "GAR": 0.9177350427350427,
+    "FAR": 0.0,
+    "genuine_attempts": 936,
+    "impostor_attempts": 3720,
+    "mean_bit_err_genuine": 0.1189178275792449,
+    "mean_bit_err_impostor": 0.48322538311743285
+  }
+]

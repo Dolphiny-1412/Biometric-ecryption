@@ -49,3 +49,5 @@ Thumbs.db
 
 
 skdata/
+models/*.onnx
+skdata/
