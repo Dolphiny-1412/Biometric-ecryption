@@ -258,3 +258,22 @@ This project is for educational purposes.
 
 Created for Digital Image Processing course project.
 
+
+
+## Error-correcting key layer (added Nov 2026)
+
+The original pipeline hashed quantized PCA features, so two photos of the same person gave different keys.
+`fuzzy/` adds a fuzzy commitment over a BCH code (via `galois`): a random key is bound to the face by public helper data and recovered from a close-enough photo.
+
+Run `python evaluate_fuzzy.py` (results in `results_fuzzy.json`) or `python demo_fuzzy.py`.
+
+Honest results on ORL/Olivetti (40 people x 10 photos; PCA fit on 20 people, the other 20 enrolled from 3 photos, 140 genuine and 3800 impostor attempts):
+
+| BCH (n,k) | corrects | key bits | GAR | FAR |
+|---|---|---|---|---|
+| 127,64 | 10 | 64 | 2% | 0% |
+| 127,36 | 15 | 36 | 6% | 0% |
+| 127,22 | 23 | 22 | 26% | 0% |
+
+Mean bit error between photos of the same person is about 25%, so plain PCA sign bits are too unstable for a strong key. The mechanism works (no impostor ever recovered a key), but at useful key sizes most genuine attempts fail.
+Next step needed for real use: a stronger face embedding (CNN) in place of PCA. This is a research demo, not a security product.

@@ -1,0 +1,101 @@
+[
+  {
+    "n": 127,
+    "k": 120,
+    "t": 1,
+    "GAR": 0.0,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 106,
+    "t": 3,
+    "GAR": 0.0,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 92,
+    "t": 5,
+    "GAR": 0.0,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 78,
+    "t": 7,
+    "GAR": 0.007142857142857143,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 64,
+    "t": 10,
+    "GAR": 0.02142857142857143,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 50,
+    "t": 13,
+    "GAR": 0.04285714285714286,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 36,
+    "t": 15,
+    "GAR": 0.06428571428571428,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 29,
+    "t": 21,
+    "GAR": 0.17857142857142858,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  },
+  {
+    "n": 127,
+    "k": 22,
+    "t": 23,
+    "GAR": 0.2642857142857143,
+    "FAR": 0.0,
+    "genuine_attempts": 140,
+    "impostor_attempts": 3800,
+    "mean_bit_err_genuine": 0.2514623172103487,
+    "mean_bit_err_impostor": 0.48179237463738084
+  }
+]
