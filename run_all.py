@@ -150,7 +150,7 @@ def main():
     print("="*70)
     print(f"\nResults saved to: {config['results_dir']}/")
     print(f"Models saved to: {config['models_dir']}/")
-    print(f"Presentation summary: presentation/summary.md")
+    print(f"Presentation summary: archive/presentation/summary.md")
 
 
 def generate_presentation_summary(metrics: dict, num_classes: int, config: dict):

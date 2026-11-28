@@ -1,3 +1,8 @@
+> **Read this first.** The current, measured work in this folder is `fuzzy/`, `demo/` and `results_fuzzy_v3.json`
+> (face embedding + BCH fuzzy commitment). It is described in the repository's top-level README.
+> The classical Haar/PCA pipeline described below is the earlier version: it does not reproduce a key across
+> different photos of the same person, and the documents about it were moved to `legacy_docs/`.
+
 # WiFaKey: Biometric Encryption System
 
 A complete Python implementation of a biometric encryption system that generates cryptographic keys from face images using classical image processing techniques. Inspired by the 2024 research paper "WiFaKey: Generating Cryptographic Keys from Face in the Wild".
