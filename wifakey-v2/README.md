@@ -303,3 +303,43 @@ Caveats, stated plainly:
 - Keys that work reliably are short (15 to 29 bits). A key with this little entropy is not secure against guessing. 87 bits works for only 14% of genuine attempts. This is a research demo, not a security product.
 - LFW photos are already roughly aligned (funneled) and the embedding model may have seen some LFW identities during training, so real-world numbers would be worse.
 - 0% false accepts is measured on 3720 attempts, which only bounds the rate, it is not zero.
+
+
+## Accuracy push (added Nov 2026): alignment, ResNet-50, longer enrollment, soft decoding
+
+Changes, each tested: (1) faces detected and 5-point aligned with InsightFace's detector instead of a fixed crop,
+(2) the larger free pretrained ResNet-50 ArcFace model (`buffalo_l`) instead of MobileFaceNet, (3) 10 enrollment photos instead of 5,
+(4) per-user reliability-based bit selection (already used before; the number of bits `n` turned out to matter a lot: fewer, more reliable bits means fewer errors),
+(5) Chase-style soft-decision decoding: if plain BCH decoding fails, flip the 4 least reliable query bits in all 16 combinations and retry.
+Settings were chosen on separate validation people; the table below is the TEST people only (21 people, 367 to 402 genuine and 1680 impostor attempts per row).
+Enrollment photos are never used as attempts. Code: `evaluate_fuzzy_v3.py`, `run_final_v3.py`, `embed_lfw_aligned.py`; data: `lfw_emb_aligned.npz`; raw results: `results_fuzzy_v3.json`.
+
+Step by step (genuine success rate at 0 false accepts in every row):
+
+| Setup | 64-bit key (BCH 127,64) | 87-bit key (BCH 255,87) | genuine bit error (127 / 255 bits) |
+|---|---|---|---|
+| MobileFaceNet, aligned, 5 enrollment photos | 65% | 48% | 7.3% / 11.3% |
+| + ResNet-50 | 89% | 76% | 4.6% / 8.8% |
+| + 10 enrollment photos | 94% | 83% | 3.4% / 7.3% |
+| + soft-decision decoding | **97%** | **89%** | 3.4% / 7.3% |
+
+Longer keys with the final setup (ResNet-50, 10 photos, soft decoding):
+
+| key bits | BCH | genuine success | false accepts |
+|---|---|---|---|
+| 50 | 127,50 | 97.5% | 0% |
+| 64 | 127,64 | 96.7% | 0% |
+| 78 | 127,78 | 91.0% | 0% |
+| 87 | 255,87 | 88.6% | 0% |
+| 107 | 255,107 | 77.9% | 0% |
+| 131 | 255,131 | 66.2% | 0% |
+
+For reference, before this push the best the project had was 29-bit keys at 72 to 83% (and 87-bit keys at 14%).
+
+What did not help: ranking dimensions by between/within-person variance (hurt), using 511-bit codes (nearly all dimensions get used, error 20%), and splitting a 128-bit key into two blocks (same as one long code).
+
+Caveats, stated plainly:
+- A key of 64 to 131 bits is the key length, not the security level. The bits come from correlated face features and the helper data leaks some of them, so the real entropy is lower. Treat this as a research demo, not a security product.
+- LFW is a cooperative, mostly frontal press-photo set; the model may have seen some LFW identities in training. Real-world numbers would be lower.
+- 0% false accepts is measured on 1680 attempts per row, which bounds the rate but does not prove it is zero.
+- 21 test people is small. Expect the numbers to move a few points with a different split.
