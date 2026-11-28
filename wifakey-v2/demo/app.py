@@ -47,11 +47,12 @@ with tab_self:
     test_people = np.random.RandomState(0).permutation(Y.max() + 1)[41:]  # same split as the evaluation: test people
     person = st.selectbox("Person (test split)", [int(p) for p in test_people], format_func=lambda p: f"Person #{p}")
     if st.button("Enroll and test"):
+        st.info("Running about 30 key-recovery attempts, this takes up to a minute on the free server.")
         idx = np.where(Y == person)[0]
         t = time.time(); key, pub = enroll_embeddings(E[idx[:10]], MEAN, STD)
         st.success(f"Enrolled from 10 photos. Random key {key.hex()[:16]}... bound to the face with {len(pub['helper'])//2} bytes of public helper data.")
-        genuine = idx[10:30]; ok = sum(recover_embedding(E[i], pub, MEAN, STD) == key for i in genuine)
-        others = [i for q in test_people if q != person for i in np.where(Y == q)[0][:2]]
+        genuine = idx[10:20]; ok = sum(recover_embedding(E[i], pub, MEAN, STD) == key for i in genuine)
+        others = [i for q in test_people if q != person for i in np.where(Y == q)[0][:1]]
         fa = sum(recover_embedding(E[i], pub, MEAN, STD) is not None for i in others)
         c1, c2 = st.columns(2)
         c1.metric("Same person, new photos", f"{ok} of {len(genuine)} recovered the key")

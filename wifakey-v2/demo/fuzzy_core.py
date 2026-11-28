@@ -74,7 +74,7 @@ def chase_recover(fc, helper, check, bits, rel, p=4):
 
 def enroll_embeddings(embs, mean, std, n=127, k=64):
     """embs: (m,512) unit-norm embeddings of one person. Returns (key bytes, public helper dict)."""
-    fc = FuzzyCommitment(n, k)
+    fc = get_fc(n, k)
     z = (np.asarray(embs) - mean) / std
     c = z.mean(0); sp = z.std(0) + 0.05
     sel = np.sort(np.argsort(-np.abs(c) / sp)[:n])
@@ -83,8 +83,17 @@ def enroll_embeddings(embs, mean, std, n=127, k=64):
     return key, pub
 
 
+_FC = {}
+
+
+def get_fc(n, k):
+    if (n, k) not in _FC:
+        _FC[(n, k)] = FuzzyCommitment(n, k)
+    return _FC[(n, k)]
+
+
 def recover_embedding(emb, pub, mean, std, p=4):
-    fc = FuzzyCommitment(pub["n"], pub["k"])
+    fc = get_fc(pub["n"], pub["k"])
     helper = np.unpackbits(np.frombuffer(bytes.fromhex(pub["helper"]), np.uint8))[: pub["n"]]
     sel = np.array(pub["sel"]); z = (np.asarray(emb) - mean) / std
     bits = (z[sel] > 0).astype(np.uint8)
