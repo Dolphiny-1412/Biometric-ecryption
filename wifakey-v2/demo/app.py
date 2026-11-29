@@ -82,6 +82,39 @@ with tab_enroll:
             st.success(f"Locked using {len(embs)} photos. Download the enrollment file and keep it: it is public helper data plus the encrypted note, it does not contain the key or your face.")
             st.download_button("Download enrollment file", json.dumps(bundle), "enrollment.json", "application/json")
 
+    st.caption("No photos handy?")
+    if st.button("⚡ Try demo enrollment photos", help="Loads bundled photos of one person from the public LFW dataset and locks the note"):
+        demo_dir = os.path.join(HERE, "demo_photos")
+        try:
+            demo_names = sorted(n for n in os.listdir(demo_dir) if n.startswith("enroll_"))
+        except OSError:
+            demo_names = []
+        if not demo_names:
+            st.warning("Demo photos are not bundled in this deployment.")
+        else:
+            st.info("First run downloads the face model (about 290 MB), this can take a few minutes on the free server.")
+            import cv2
+            eng = engine()
+            embs, crops = [], []
+            for n in demo_names:
+                im = cv2.imread(os.path.join(demo_dir, n))
+                if im is None:
+                    continue
+                e, c = eng.embed_image(im)
+                if e is None:
+                    st.warning(f"No face found in {n}, skipped.")
+                else:
+                    embs.append(e); crops.append(c[:, :, ::-1])
+            if len(embs) < 5:
+                st.error("Need at least 5 usable photos.")
+            else:
+                key, pub = enroll_embeddings(np.array(embs), MEAN, STD)
+                token = fernet_for(key).encrypt(note.encode()).decode()
+                st.session_state["bundle"] = dict(helper=pub, ciphertext=token, photos_used=len(embs))
+                st.image(crops[:10], width=90, caption=[f"#{i+1}" for i in range(min(10, len(crops)))])
+                st.success(f"Locked using {len(embs)} bundled demo photos of the same LFW person. "
+                           "Open the 'Unlock with a photo' tab and press 'Try a demo unlock photo'.")
+
 with tab_unlock:
     st.write("Upload a **new photo** of the person. If it is close enough to the enrolled face, the key is recreated and the note opens.")
     up = st.file_uploader("Enrollment file (optional if you just enrolled in this session)", type=["json"], key="enf")
@@ -98,6 +131,25 @@ with tab_unlock:
                 st.error("No key: this face is not close enough to the enrolled one.")
             else:
                 st.success("Key recovered. Note: " + fernet_for(key).decrypt(bundle["ciphertext"].encode()).decode())
+
+    if st.button("⚡ Try a demo unlock photo", help="Loads a bundled new photo of the demo person and tries to unlock"):
+        demo_photo = os.path.join(HERE, "demo_photos", "probe.jpg")
+        if not os.path.exists(demo_photo):
+            st.warning("Demo photo is not bundled in this deployment.")
+        elif not bundle:
+            st.warning("Enroll first: the Enroll tab has a matching demo enrollment button.")
+        else:
+            import cv2
+            e, c = engine().embed_image(cv2.imread(demo_photo))
+            if e is None:
+                st.error("No face found in the demo photo.")
+            else:
+                st.image(c[:, :, ::-1], width=112, caption="aligned face")
+                key = recover_embedding(e, bundle["helper"], MEAN, STD)
+                if key is None:
+                    st.error("No key: the demo photo is not close enough to the enrolled face.")
+                else:
+                    st.success("Key recovered. Note: " + fernet_for(key).decrypt(bundle["ciphertext"].encode()).decode())
 
 with tab_about:
     st.markdown("""
