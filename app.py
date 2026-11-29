@@ -794,6 +794,28 @@ def main() -> None:
             st.session_state.test_image_bytes = test_file.getvalue()
             st.session_state.encryption_done = False
 
+        # One-click demo: load a bundled LFW pair (same person) and run the pipeline
+        if st.button(
+            "⚡ Try a demo pair",
+            help="Loads two bundled photos of the same person from the public LFW dataset and runs the demo",
+        ):
+            assets_dir = Path(__file__).resolve().parent / "assets"
+            try:
+                st.session_state.ref_image_bytes = (assets_dir / "demo_ref.jpg").read_bytes()
+                st.session_state.test_image_bytes = (assets_dir / "demo_test.jpg").read_bytes()
+            except OSError:
+                st.warning("Demo images are not bundled in this deployment.")
+            else:
+                st.session_state.encryption_done = False
+                st.session_state.randomized_encryption_done = False
+                st.session_state.randomized_encrypted_image = None
+                st.session_state.randomized_methods = []
+                st.session_state.randomized_equations = []
+                st.session_state.randomized_seed = None
+                st.session_state.encryption_seed = None
+                st.session_state.demo_auto_run = True
+        st.caption("Demo pair: two photos of the same person from the public LFW face dataset.")
+
         col1, col2 = st.columns(2)
         with col1:
             run_button = st.button("Run Encryption", type="primary", disabled=not model_loaded)
@@ -805,8 +827,12 @@ def main() -> None:
                 help="Generate encrypted face image using randomized multi-method encryption"
             )
 
+        demo_auto_run = st.session_state.get("demo_auto_run", False)
+        if demo_auto_run:
+            st.session_state["demo_auto_run"] = False
+
         # Run encryption only when the button is clicked and we have a reference image
-        if run_button:
+        if run_button or demo_auto_run:
             if not model_loaded:
                 st.error("Please load a valid model first.")
             elif st.session_state.ref_image_bytes is None:
