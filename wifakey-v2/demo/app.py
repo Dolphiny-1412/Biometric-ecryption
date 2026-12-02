@@ -47,7 +47,7 @@ with tab_self:
     test_people = np.random.RandomState(0).permutation(Y.max() + 1)[41:]  # same split as the evaluation: test people
     person = st.selectbox("Person (test split)", [int(p) for p in test_people], format_func=lambda p: f"Person #{p}")
     if st.button("Enroll and test"):
-        st.info("Running about 30 key-recovery attempts, this takes up to a minute on the free server.")
+        st.info("Running about 30 key-recovery attempts, on the free server the first run can take 10 minutes or more. Please keep this tab open.")
         idx = np.where(Y == person)[0]
         t = time.time(); key, pub = enroll_embeddings(E[idx[:10]], MEAN, STD)
         st.success(f"Enrolled from 10 photos. Random key {key.hex()[:16]}... bound to the face with {len(pub['helper'])//2} bytes of public helper data.")
