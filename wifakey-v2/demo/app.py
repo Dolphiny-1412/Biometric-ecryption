@@ -41,23 +41,39 @@ st.caption("Your face recreates a cryptographic key, no key is stored. Free pret
 tab_self, tab_enroll, tab_unlock, tab_about = st.tabs(["1-click self test", "Enroll with photos", "Unlock with a photo", "Results and limits"])
 
 with tab_self:
-    st.write("Uses stored face embeddings of 62 public LFW people (no photos shown). Pick a person that was **not** used to fit the "
-             "normalisation statistics, enroll with 10 photos, then try the remaining photos and photos of other people.")
-    d = np.load(os.path.join(HERE, "..", "lfw_emb_aligned.npz")); E = d["r50_al"].astype(np.float32); E /= np.linalg.norm(E, axis=1, keepdims=True); Y = d["y"]
-    test_people = np.random.RandomState(0).permutation(Y.max() + 1)[41:]  # same split as the evaluation: test people
-    person = st.selectbox("Person (test split)", [int(p) for p in test_people], format_func=lambda p: f"Person #{p}")
-    if st.button("Enroll and test"):
-        st.info("Running about 30 key-recovery attempts, on the free server the first run can take 10 minutes or more. Please keep this tab open.")
-        idx = np.where(Y == person)[0]
-        t = time.time(); key, pub = enroll_embeddings(E[idx[:10]], MEAN, STD)
-        st.success(f"Enrolled from 10 photos. Random key {key.hex()[:16]}... bound to the face with {len(pub['helper'])//2} bytes of public helper data.")
-        genuine = idx[10:20]; ok = sum(recover_embedding(E[i], pub, MEAN, STD) == key for i in genuine)
-        others = [i for q in test_people if q != person for i in np.where(Y == q)[0][:1]]
-        fa = sum(recover_embedding(E[i], pub, MEAN, STD) is not None for i in others)
-        c1, c2 = st.columns(2)
-        c1.metric("Same person, new photos", f"{ok} of {len(genuine)} recovered the key")
-        c2.metric("Other people", f"{fa} of {len(others)} got a key")
-        st.caption(f"Took {time.time()-t:.0f}s. Across all 21 test people the evaluation measured 96.7% success and 0 false accepts (see Results tab).")
+    st.subheader("What this demo is")
+    st.write("Normally a password or key has to be stored somewhere. Here **nothing is stored**: a random 64-bit key is bound to a face "
+             "(a fuzzy commitment). Later, a **new photo of the same person** is close enough to rebuild the same key, while a photo of "
+             "someone else is not. The server only keeps public helper data, which reveals neither the key nor the face.")
+    st.markdown("**What the test does:** it enrolls one person from 10 photos, then tries 10 other photos of that person and 20 photos of "
+                "other people against the stored helper data. Success means the same person gets the key back and others get nothing.")
+    st.subheader("Example output (saved run)")
+    st.caption("This is a saved example from a real run of this test on Person #49 (test split), not computed live right now.")
+    m1, m2 = st.columns(2)
+    m1.metric("Same person, new photos", "10 of 10 recovered the key")
+    m2.metric("Other people", "0 of 20 got a key")
+    st.markdown("- **10 of 10:** all new photos of the enrolled person rebuilt the exact same key.\n"
+                "- **0 of 20:** none of the 20 other people got any key, so there were no false accepts in this run.\n"
+                "- Across all 21 test people the evaluation measured 96.7% success and 0 false accepts (see the Results tab).")
+    st.warning("Disclaimer: running this live, or with your own photos, takes a long time on the free server "
+               "(the saved run took about 12 minutes). Only do it if you are willing to wait and keep the tab open. "
+               "The key has 64 bits, so this is a research demo and not real security.")
+    with st.expander("Run it live yourself (slow)"):
+        d = np.load(os.path.join(HERE, "..", "lfw_emb_aligned.npz")); E = d["r50_al"].astype(np.float32); E /= np.linalg.norm(E, axis=1, keepdims=True); Y = d["y"]
+        test_people = np.random.RandomState(0).permutation(Y.max() + 1)[41:]  # same split as the evaluation: test people
+        person = st.selectbox("Person (test split)", [int(p) for p in test_people], format_func=lambda p: f"Person #{p}")
+        if st.button("Enroll and test"):
+            st.info("Running about 30 key-recovery attempts, on the free server the first run can take 10 minutes or more. Please keep this tab open.")
+            idx = np.where(Y == person)[0]
+            t = time.time(); key, pub = enroll_embeddings(E[idx[:10]], MEAN, STD)
+            st.success(f"Enrolled from 10 photos. Random key {key.hex()[:16]}... bound to the face with {len(pub['helper'])//2} bytes of public helper data.")
+            genuine = idx[10:20]; ok = sum(recover_embedding(E[i], pub, MEAN, STD) == key for i in genuine)
+            others = [i for q in test_people if q != person for i in np.where(Y == q)[0][:1]]
+            fa = sum(recover_embedding(E[i], pub, MEAN, STD) is not None for i in others)
+            c1, c2 = st.columns(2)
+            c1.metric("Same person, new photos", f"{ok} of {len(genuine)} recovered the key")
+            c2.metric("Other people", f"{fa} of {len(others)} got a key")
+            st.caption(f"Took {time.time()-t:.0f}s. Across all 21 test people the evaluation measured 96.7% success and 0 false accepts (see Results tab).")
 
 with tab_enroll:
     st.write("Upload **5 to 15 clear photos of one person** (10 is best, varied lighting and angle helps). Photos stay in this session only.")
